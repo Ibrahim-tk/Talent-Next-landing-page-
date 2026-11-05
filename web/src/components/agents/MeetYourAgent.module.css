@@ -1,0 +1,117 @@
+/* ==========================================================================
+   MeetYourAgent
+   --------------------------------------------------------------------------
+   Kept deliberately plain: a heading, a line of intro, and three cards on
+   the canvas. Gridline palette only.
+   ========================================================================== */
+
+.root {
+  width: 100%;
+  background-color: var(--gl-color-surface-canvas);
+  min-height: calc(100svh - var(--gl-header-height));
+  padding: clamp(3rem, 7vw, 6rem) clamp(1rem, 4vw, 3rem);
+  box-sizing: border-box;
+}
+
+.inner {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: clamp(3rem, 6vw, 4.5rem);
+}
+
+.title {
+  margin: 0 0 var(--gl-space-6);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: var(--gl-weight-regular);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  color: var(--gl-color-text-primary);
+}
+
+.intro {
+  margin: 0 auto;
+  max-width: 46ch;
+  font-size: 16px;
+  line-height: var(--gl-leading-relaxed);
+  color: #5f6672;
+}
+
+.agentList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gl-space-6);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(1.5rem, 2.5vw, 2rem);
+  background-color: var(--gl-color-surface-raised);
+  border: var(--gl-border-width-hairline) solid var(--gl-color-border-rule);
+}
+
+.photo {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: var(--gl-color-surface-sunken);
+  margin-bottom: var(--gl-space-5);
+}
+
+.name {
+  margin: 0 0 var(--gl-space-7);
+  font-size: 1.25rem;
+  font-weight: var(--gl-weight-medium);
+  line-height: 1.2;
+  color: var(--gl-color-text-primary);
+}
+
+.bio {
+  margin: 0 0 var(--gl-space-11);
+  flex: 1;
+  font-size: 15px;
+  line-height: var(--gl-leading-relaxed);
+  color: #5f6672;
+}
+
+/* No bio yet: keep the same gap between the name and the button. */
+.name + .book {
+  margin-top: var(--gl-space-3);
+}
+
+/* Matches the header's "Take TALENTnext Quiz" button: black, accent on hover. */
+.book {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gl-space-2);
+  padding: 12px 20px;
+  font-size: 15px;
+  text-decoration: none;
+  color: var(--gl-color-text-inverse);
+  background-color: var(--gl-color-surface-inverse);
+  transition: background-color var(--gl-duration-fast) var(--gl-ease-standard);
+}
+
+.book:hover,
+.book:focus-visible {
+  background-color: var(--gl-color-accent);
+  outline: none;
+}
+
+@media (max-width: 860px) {
+  .agentList {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 420px;
+    margin: 0 auto;
+  }
+}
