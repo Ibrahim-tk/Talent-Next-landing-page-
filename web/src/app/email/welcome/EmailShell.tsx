@@ -305,12 +305,30 @@ export function CodeBlock({ code, tone = "ink" }: { code: string; tone?: "ink" |
 export function EmailShell({
   children,
   recipientEmail,
+  preheader,
 }: {
   children: ReactNode;
   recipientEmail: string;
+  /** The inbox's preview line, shown after the subject and hidden in the body. */
+  preheader?: string;
 }) {
   return (
     <>
+      {preheader ? (
+        <div
+          style={{
+            display: "none",
+            maxHeight: 0,
+            overflow: "hidden",
+            opacity: 0,
+            fontSize: "1px",
+            lineHeight: "1px",
+            color: "#FFFFFF",
+          }}
+        >
+          {preheader}
+        </div>
+      ) : null}
       {/* Inline styles cannot express `:hover`, so the one interactive
           flourish the design asks for — links turning rose under the
           cursor — lives in a <style> block. Clients that strip <style>

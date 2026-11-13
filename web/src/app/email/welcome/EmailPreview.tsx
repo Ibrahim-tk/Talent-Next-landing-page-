@@ -9,6 +9,24 @@ import { CourseEnrolledEmail } from "./CourseEnrolledEmail";
 import { PasswordResetOtpEmail } from "./PasswordResetOtpEmail";
 import { TalentLevelEmail } from "./TalentLevelEmail";
 import { WelcomeEmail } from "./WelcomeEmail";
+import {
+  AccountClosedEmail,
+  AccountDeactivatedEmail,
+  AccountReactivatedEmail,
+  AccountReopenedEmail,
+  InvitationEmail,
+  ResetPasswordCodeEmail,
+} from "./AccountEmails";
+import {
+  InterviewBookedEmail,
+  InterviewReminder1hEmail,
+  InterviewReminder24hEmail,
+  LevelApprovedEmail,
+  ListingPausedEmail,
+  ListingRestoredEmail,
+  ReportDueEmail,
+  ReportOverdueEmail,
+} from "./InterviewEmails";
 
 /**
  * Preview chrome for the transactional email templates.
@@ -37,16 +55,49 @@ import { WelcomeEmail } from "./WelcomeEmail";
  * on a handset.
  */
 
-const TABS = [
-  { id: "welcome", label: "Welcome / verify" },
-  { id: "otp", label: "Password reset" },
-  { id: "admin", label: "Super admin OTP" },
-  { id: "invite", label: "Admin invite" },
-  { id: "level", label: "Talent Level" },
-  { id: "course", label: "Course enrolled" },
-] as const;
+/* Grouped as the email templates doc groups them: the original set, then
+   the doc's account (A) and interview / marketplace (B) series. */
+const TAB_GROUPS = [
+  {
+    label: "Core",
+    tabs: [
+      { id: "welcome", label: "Welcome / verify", render: () => <WelcomeEmail /> },
+      { id: "otp", label: "Password reset", render: () => <PasswordResetOtpEmail /> },
+      { id: "admin", label: "Super admin OTP", render: () => <AdminOtpEmail /> },
+      { id: "invite", label: "Admin invite", render: () => <AdminInviteEmail /> },
+      { id: "level", label: "Talent Level", render: () => <TalentLevelEmail /> },
+      { id: "course", label: "Course enrolled", render: () => <CourseEnrolledEmail /> },
+    ],
+  },
+  {
+    label: "Account",
+    tabs: [
+      { id: "a1", label: "A1 Invitation", render: () => <InvitationEmail /> },
+      { id: "a2", label: "A2 Reset code", render: () => <ResetPasswordCodeEmail /> },
+      { id: "a3a", label: "A3A Deactivated", render: () => <AccountDeactivatedEmail /> },
+      { id: "a3b", label: "A3B Closed", render: () => <AccountClosedEmail /> },
+      { id: "a4a", label: "A4A Reactivated", render: () => <AccountReactivatedEmail /> },
+      { id: "a4b", label: "A4B Reopened", render: () => <AccountReopenedEmail /> },
+    ],
+  },
+  {
+    label: "Interviews",
+    tabs: [
+      { id: "b1", label: "B1 Booked", render: () => <InterviewBookedEmail /> },
+      { id: "b2", label: "B2 Reminder 24h", render: () => <InterviewReminder24hEmail /> },
+      { id: "b3", label: "B3 Reminder 1h", render: () => <InterviewReminder1hEmail /> },
+      { id: "b4", label: "B4 Report due", render: () => <ReportDueEmail /> },
+      { id: "b5", label: "B5 Report overdue", render: () => <ReportOverdueEmail /> },
+      { id: "b6", label: "B6 Level approved", render: () => <LevelApprovedEmail /> },
+      { id: "b7", label: "B7 Listing paused", render: () => <ListingPausedEmail /> },
+      { id: "b8", label: "B8 Listing restored", render: () => <ListingRestoredEmail /> },
+    ],
+  },
+];
 
-type TabId = (typeof TABS)[number]["id"];
+const TABS = TAB_GROUPS.flatMap((g) => g.tabs);
+
+type TabId = string;
 
 /**
  * The two widths worth checking.
@@ -169,6 +220,8 @@ export function EmailPreview() {
   const [viewport, setViewport] = useState<ViewportId>("desktop");
 
   const width = VIEWPORTS.find((v) => v.id === viewport)?.width ?? 720;
+  const activeGroup =
+    TAB_GROUPS.find((g) => g.tabs.some((t) => t.id === active)) ?? TAB_GROUPS[0];
 
   return (
     <div style={{ backgroundColor: "#F8F9FA", minHeight: "100vh" }}>
@@ -198,49 +251,44 @@ export function EmailPreview() {
             margin: "0 auto",
           }}
         >
+          {/* Group switch: picking a group jumps to its first template. */}
           <div
-            role="tablist"
-            aria-label="Email templates"
-            style={{
-              display: "flex",
-              gap: "4px",
-              overflowX: "auto",
-              /* The strip scrolls sideways on a phone rather than wrapping to
-                 two rows: four tabs stacked would push the preview itself
-                 below the fold on the one screen with least of it. */
-              maxWidth: "100%",
-            }}
+            role="group"
+            aria-label="Template group"
+            style={{ display: "flex", gap: "4px", overflowX: "auto", maxWidth: "100%" }}
           >
-            {TABS.map((tab) => {
-              const selected = tab.id === active;
+            {TAB_GROUPS.map((group) => {
+              const selected = group === activeGroup;
               return (
                 <button
-                  key={tab.id}
+                  key={group.label}
                   type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setActive(tab.id)}
+                  aria-pressed={selected}
+                  onClick={() => setActive(group.tabs[0].id)}
                   style={{
                     appearance: "none",
                     background: "none",
                     border: 0,
-                    borderBottom: `2px solid ${selected ? ROSE : "transparent"}`,
                     padding: "16px 12px 14px",
                     fontFamily: FONT,
-                    fontSize: "13px",
+                    fontSize: "12px",
                     lineHeight: "18px",
-                    letterSpacing: "0.04em",
+                    fontWeight: 700,
+                    letterSpacing: "0.08em",
+                    textTransform: "uppercase",
                     whiteSpace: "nowrap",
                     color: selected ? INK : MUTED,
                     cursor: "pointer",
                   }}
                 >
-                  {tab.label}
+                  {group.label}
+                  <span style={{ fontWeight: 400, marginLeft: "6px", color: MUTED }}>
+                    {group.tabs.length}
+                  </span>
                 </button>
               );
             })}
           </div>
-
           {/* The width switch. A segmented pair rather than tabs, because it
               is a different KIND of choice from the strip beside it — which
               template versus how wide — and giving the two the same underline
@@ -290,18 +338,66 @@ export function EmailPreview() {
             })}
           </div>
         </div>
+
+        <div
+          style={{
+            borderTop: `1px solid ${RULE}`,
+            padding: "0 16px",
+            maxWidth: "1100px",
+            margin: "0 auto",
+          }}
+        >
+          <div
+            role="tablist"
+            aria-label="Email templates"
+            style={{
+              display: "flex",
+              gap: "4px",
+              overflowX: "auto",
+              /* The strip scrolls sideways on a phone rather than wrapping to
+                 two rows: four tabs stacked would push the preview itself
+                 below the fold on the one screen with least of it. */
+              maxWidth: "100%",
+            }}
+          >
+            {activeGroup.tabs.map((tab) => {
+              const selected = tab.id === active;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  onClick={() => setActive(tab.id)}
+                  style={{
+                    appearance: "none",
+                    background: "none",
+                    border: 0,
+                    borderBottom: `2px solid ${selected ? ROSE : "transparent"}`,
+                    padding: "16px 12px 14px",
+                    fontFamily: FONT,
+                    fontSize: "13px",
+                    lineHeight: "18px",
+                    letterSpacing: "0.04em",
+                    whiteSpace: "nowrap",
+                    color: selected ? INK : MUTED,
+                    cursor: "pointer",
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
+
+        </div>
       </div>
 
       <div style={{ padding: "32px 16px 64px" }}>
         {/* Keyed on both, so switching either one builds a fresh frame rather
             than re-using a document sized for the last combination. */}
         <EmailFrame key={`${active}-${viewport}`} width={width}>
-          {active === "welcome" && <WelcomeEmail />}
-          {active === "otp" && <PasswordResetOtpEmail />}
-          {active === "admin" && <AdminOtpEmail />}
-          {active === "invite" && <AdminInviteEmail />}
-          {active === "level" && <TalentLevelEmail />}
-          {active === "course" && <CourseEnrolledEmail />}
+          {(TABS.find((t) => t.id === active) ?? TABS[0]).render()}
         </EmailFrame>
 
         <p
