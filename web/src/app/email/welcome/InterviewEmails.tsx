@@ -36,8 +36,6 @@ export function InterviewBookedEmail() {
             ["Candidate", field("candidate_name")],
             ["Date", field("interview_date")],
             ["Time", field("interview_time")],
-            ["Type", field("interview_type")],
-            ["Topic", field("interview_topic")],
             ["Duration", field("duration")],
           ]}
         />
