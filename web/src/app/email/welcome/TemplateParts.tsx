@@ -72,7 +72,7 @@ export function Conditional({ when, children }: { when: string; children: ReactN
 }
 
 /** Label / value rows on a sunken panel — the interview details in B1, B2. */
-export function DetailsTable({ rows }: { rows: [label: string, value: string][] }) {
+export function DetailsTable({ rows }: { rows: [label: string, value: ReactNode][] }) {
   return (
     <table
       role="presentation"

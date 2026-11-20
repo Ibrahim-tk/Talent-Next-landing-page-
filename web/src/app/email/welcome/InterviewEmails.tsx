@@ -1,3 +1,4 @@
+import { INK } from "./EmailShell";
 import { DetailsTable, DocTemplate, field, paragraph } from "./TemplateParts";
 
 /**
@@ -41,80 +42,79 @@ export function InterviewBookedEmail() {
         />
       }
       after={
-        <p style={paragraph}>
-          You can review your booking and manage the interview from your
-          TALENTnext dashboard. If you need to cancel, open Interviews and
-          provide a cancellation reason as early as possible.
-        </p>
+        <>
+          <p style={paragraph}>
+            10 minutes before your interview, we&rsquo;ll send you a reminder
+            email with your{" "}
+            <strong style={{ fontWeight: 700, color: INK }}>joining link</strong>.
+            You can join directly from that email, even if the Join button on
+            your dashboard isn&rsquo;t active yet.
+          </p>
+          <p style={paragraph}>
+            You can review your booking and manage the interview from your
+            TALENTnext dashboard. If you need to cancel, open Interviews and
+            provide a cancellation reason as early as possible.
+          </p>
+        </>
       }
       cta={{ label: "View Interview", href: interviewUrl }}
     />
   );
 }
 
-/* ------------------------------------------------------------------ B2 */
+/* ------------------------------------------------- Reminder, 10 minutes */
 
-/** B2 — Interview Reminder, 24 hours before. */
-export const B2_SUBJECT = "Reminder: your TALENTnext interview is tomorrow";
+/**
+ * Interview reminder, 10 minutes before — to the CANDIDATE. The only
+ * reminder sent; it replaces the doc's B2 (24 hours) and B3 (1 hour).
+ *
+ * This is the mail B1 and the reschedule email promise: it carries the
+ * joining link, so the button is the point of it and sits directly under
+ * the details. It works even while the dashboard's own Join button is still
+ * disabled. The raw link is repeated under the rule for clients that
+ * mangle buttons.
+ */
+export const REMINDER_10M_SUBJECT = "Your TALENTnext interview starts in 10 minutes";
 
-export function InterviewReminder24hEmail() {
+const joinUrl = `${APP}/interviews/INTERVIEW_ID/join`;
+
+export function InterviewReminder10mEmail() {
   return (
     <DocTemplate
       recipientEmail={recipientEmail}
-      preheader={`Your interview is scheduled for ${field("interview_date")}.`}
-      heading="Your interview is tomorrow"
+      preheader="Your joining link is inside. Join your interview when you're ready."
+      heading="Your interview starts in 10 minutes"
       body={
         <p className="tn-lead" style={paragraph}>
-          This is a reminder that your TALENTnext interview is scheduled for
-          tomorrow. Please review the details below:
+          Your interview with {field("agent_name")} starts at{" "}
+          {field("interview_time")}. Use the button below to join. The link
+          works now, even if the Join button on your dashboard isn&rsquo;t
+          active yet.
         </p>
       }
       panel={
         <DetailsTable
           rows={[
-            ["Candidate", field("candidate_name")],
+            ["Talent Agent", field("agent_name")],
             ["Date", field("interview_date")],
             ["Time", field("interview_time")],
-            ["Topic", field("interview_topic")],
+            ["Duration", field("duration")],
           ]}
         />
       }
-      after={
-        <p style={paragraph}>
-          Open your dashboard to review the interview. You&rsquo;ll be able to
-          join one minute before the scheduled start time.
-        </p>
-      }
-      cta={{ label: "View Interview", href: interviewUrl }}
-    />
-  );
-}
-
-/* ------------------------------------------------------------------ B3 */
-
-/** B3 — Interview Reminder, 1 hour before. */
-export const B3_SUBJECT = "Your TALENTnext interview starts in 1 hour";
-
-export function InterviewReminder1hEmail() {
-  return (
-    <DocTemplate
-      recipientEmail={recipientEmail}
-      preheader="Get ready for your upcoming interview."
-      heading="Your interview starts in 1 hour"
-      body={
+      cta={{ label: "Join Interview", href: joinUrl }}
+      footnote={
         <>
-          <p className="tn-lead" style={paragraph}>
-            Your TALENTnext interview starts in one hour, at{" "}
-            {field("interview_time")}.
-          </p>
-          <p className="tn-lead" style={paragraph}>
-            Open your dashboard to prepare. The option to join will become
-            available one minute before the scheduled start time. Please note
-            that the interview will be recorded automatically.
-          </p>
+          Before you join, find a quiet place with a stable internet
+          connection, and allow access to your camera and microphone. The
+          interview will be recorded automatically.
+          <br />
+          <br />
+          If the button doesn&rsquo;t work, copy this link into your browser:
+          <br />
+          <span style={{ color: INK, wordBreak: "break-all" }}>{joinUrl}</span>
         </>
       }
-      cta={{ label: "Open Dashboard", href: dashboardUrl }}
     />
   );
 }
@@ -263,6 +263,103 @@ export function ListingRestoredEmail() {
         </>
       }
       cta={{ label: "Check Availability", href: `${APP}/availability` }}
+    />
+  );
+}
+
+/* ---------------------------------------------------- Level report ready */
+
+/**
+ * Level report ready — to the CANDIDATE, once their Talent Agent has
+ * levelled them.
+ *
+ * Deliberately does not name the level. The report is where the level sits
+ * alongside the agent's reasoning; a bare level in an inbox preview, with
+ * none of that context, is the version most likely to be misread.
+ */
+export const LEVEL_REPORT_SUBJECT = "Your TALENTnext level report is ready";
+
+export function LevelReportReadyEmail() {
+  return (
+    <DocTemplate
+      recipientEmail={recipientEmail}
+      preheader="Sign in to see your level and your Talent Agent's feedback."
+      heading="Your level report is ready"
+      body={
+        <>
+          <p className="tn-lead" style={paragraph}>
+            Your Talent Agent, {field("agent_name")}, has completed your
+            assessment, and your level report is now ready to view.
+          </p>
+          <p className="tn-lead" style={paragraph}>
+            Sign in to TALENTnext to see the level you&rsquo;ve been placed
+            at, your agent&rsquo;s feedback from the interview, and the
+            recommended next steps for your growth.
+          </p>
+        </>
+      }
+      cta={{ label: "View My Report", href: `${APP}/reports/REPORT_ID` }}
+      footnote={
+        <>
+          Questions about your report? Reply to this email or contact our
+          support team and we&rsquo;ll help.
+        </>
+      }
+    />
+  );
+}
+
+/* --------------------------------------------------- Interview rescheduled */
+
+/**
+ * Interview rescheduled — to the CANDIDATE, when a booked interview moves.
+ *
+ * Built on B1's layout so the two read as a pair, with the changes a move
+ * needs: the details panel shows the updated date and time, and the
+ * joining-link note is repeated because the reminder now follows the
+ * updated time.
+ */
+export const RESCHEDULED_SUBJECT = "Your TALENTnext interview has been rescheduled";
+
+export function InterviewRescheduledEmail() {
+  return (
+    <DocTemplate
+      recipientEmail={recipientEmail}
+      preheader={`Your interview is now on ${field("interview_date")} at ${field("interview_time")}.`}
+      heading="Your interview has been rescheduled"
+      body={
+        <p className="tn-lead" style={paragraph}>
+          Your interview has been moved to a new date and time. Here are your
+          updated interview details:
+        </p>
+      }
+      panel={
+        <DetailsTable
+          rows={[
+            ["Talent Agent", field("agent_name")],
+            ["Updated date", field("interview_date")],
+            ["Updated time", field("interview_time")],
+            ["Duration", field("duration")],
+          ]}
+        />
+      }
+      after={
+        <>
+          <p style={paragraph}>
+            10 minutes before your interview, we&rsquo;ll send you a reminder
+            email with your{" "}
+            <strong style={{ fontWeight: 700, color: INK }}>joining link</strong>.
+            You can join directly from that email, even if the Join button on
+            your dashboard isn&rsquo;t active yet.
+          </p>
+          <p style={paragraph}>
+            You can review the updated booking from your TALENTnext dashboard.
+            If the new time doesn&rsquo;t work for you, please contact our
+            support team as early as possible.
+          </p>
+        </>
+      }
+      cta={{ label: "View Interview", href: interviewUrl }}
     />
   );
 }

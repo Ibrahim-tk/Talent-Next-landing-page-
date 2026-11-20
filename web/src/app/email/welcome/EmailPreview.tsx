@@ -19,12 +19,13 @@ import {
 } from "./AccountEmails";
 import {
   InterviewBookedEmail,
-  InterviewReminder1hEmail,
-  InterviewReminder24hEmail,
+  InterviewReminder10mEmail,
   LevelApprovedEmail,
   ListingPausedEmail,
   ListingRestoredEmail,
   ReportDueEmail,
+  InterviewRescheduledEmail,
+  LevelReportReadyEmail,
   ReportOverdueEmail,
 } from "./InterviewEmails";
 
@@ -84,13 +85,14 @@ const TAB_GROUPS = [
     label: "Interviews",
     tabs: [
       { id: "b1", label: "B1 Booked", render: () => <InterviewBookedEmail /> },
-      { id: "b2", label: "B2 Reminder 24h", render: () => <InterviewReminder24hEmail /> },
-      { id: "b3", label: "B3 Reminder 1h", render: () => <InterviewReminder1hEmail /> },
+      { id: "resched", label: "Rescheduled", render: () => <InterviewRescheduledEmail /> },
+      { id: "reminder", label: "Reminder 10 min", render: () => <InterviewReminder10mEmail /> },
       { id: "b4", label: "B4 Report due", render: () => <ReportDueEmail /> },
       { id: "b5", label: "B5 Report overdue", render: () => <ReportOverdueEmail /> },
       { id: "b6", label: "B6 Level approved", render: () => <LevelApprovedEmail /> },
       { id: "b7", label: "B7 Listing paused", render: () => <ListingPausedEmail /> },
       { id: "b8", label: "B8 Listing restored", render: () => <ListingRestoredEmail /> },
+      { id: "report", label: "Level report ready", render: () => <LevelReportReadyEmail /> },
     ],
   },
 ];
