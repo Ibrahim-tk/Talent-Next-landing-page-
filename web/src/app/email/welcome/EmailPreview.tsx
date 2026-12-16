@@ -14,6 +14,7 @@ import {
   AccountDeactivatedEmail,
   AccountReactivatedEmail,
   AccountReopenedEmail,
+  CandidateQuizInviteEmail,
   InvitationEmail,
   ResetPasswordCodeEmail,
 } from "./AccountEmails";
@@ -74,6 +75,7 @@ const TAB_GROUPS = [
     label: "Account",
     tabs: [
       { id: "a1", label: "A1 Invitation", render: () => <InvitationEmail /> },
+      { id: "quiz-invite", label: "Candidate quiz invite", render: () => <CandidateQuizInviteEmail /> },
       { id: "a2", label: "A2 Reset code", render: () => <ResetPasswordCodeEmail /> },
       { id: "a3a", label: "A3A Deactivated", render: () => <AccountDeactivatedEmail /> },
       { id: "a3b", label: "A3B Closed", render: () => <AccountClosedEmail /> },

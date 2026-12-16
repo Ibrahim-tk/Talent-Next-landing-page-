@@ -12,48 +12,51 @@ import { Conditional, DocTemplate, field, paragraph } from "./TemplateParts";
 
 const recipientEmail = "{email}";
 const APP = "https://app.talentnext.com";
+/* The diagnostic quiz on the marketing site; swap for the production domain. */
+const QUIZ_URL = "https://web-puce-six-27.vercel.app/new/get-started";
 
 /* ------------------------------------------------------------------ A1 */
 
-/** A1 — Invitation to Join (Auth0 invitation flow). */
+/**
+ * A1 — Invitation to Join (Auth0 invitation flow), for CANDIDATES only.
+ *
+ * The invitation comes from TALENTnext itself, never from a named person,
+ * and carries none of the doc's staff branches (Talent Agent, internal
+ * staff, Cohort Leader): those roles get their own invitations.
+ *
+ * A candidate joins by taking the diagnostic quiz, so the one action is the
+ * quiz on the marketing site, not account setup.
+ */
 export const A1_SUBJECT = `You're invited to TALENTnext as ${field("role_name")}`;
 
 export function InvitationEmail() {
   return (
     <DocTemplate
       recipientEmail={recipientEmail}
-      preheader="Activate your account and get started with TALENTnext."
+      preheader="Take a short quiz to begin joining TALENTnext."
       heading={<>You&rsquo;re invited to TALENTnext as {field("role_name")}</>}
       body={
         <>
           <p className="tn-lead" style={paragraph}>
-            {field("inviter_name")} has invited you to join TALENTnext as a{" "}
+            TALENTnext has invited you to join the platform as a{" "}
             {field("role_name")}.
           </p>
           <p className="tn-lead" style={paragraph}>
-            Use the button below to accept your invitation and set up your
-            account. This invitation expires in 7 days, on{" "}
-            {field("expiry_date")}.
+            Your first step is a short diagnostic quiz that helps us
+            understand your strengths and where you are today. Completing it
+            starts your journey to joining TALENTnext.
           </p>
-          <Conditional when="role_name is Talent Agent">
-            Once your account is set up, complete your profile, payout details,
-            and any required training to prepare your listing.
-          </Conditional>
-          <Conditional when="role_name is internal staff">
-            Your access to the TALENTnext console will be available according
-            to your assigned role.
-          </Conditional>
-          <Conditional when="role_name is Cohort Leader and a cohort is assigned">
-            You&rsquo;ve also been assigned to lead a cohort. You can review the
-            details after signing in.
-          </Conditional>
+          <p className="tn-lead" style={paragraph}>
+            There are no right or wrong answers, and you&rsquo;ll see your
+            results as soon as you finish.
+          </p>
         </>
       }
-      cta={{ label: "Accept Invitation", href: `${APP}/invitation?token=INVITE_TOKEN` }}
+      cta={{ label: "Start the Quiz", href: QUIZ_URL }}
       footnote={
         <>
-          If you weren&rsquo;t expecting this invitation, please contact{" "}
-          {field("inviter_name")} before proceeding.
+          If you weren&rsquo;t expecting this invitation, you can safely
+          ignore this email.
         </>
       }
     />
@@ -206,6 +209,54 @@ export function AccountReopenedEmail() {
         </>
       }
       cta={{ label: "Sign In", href: `${APP}/sign-in` }}
+    />
+  );
+}
+
+/* ------------------------------------------------ Candidate quiz invite */
+
+/**
+ * Candidate invitation — sent when a super admin invites a candidate from
+ * the platform.
+ *
+ * Not a welcome email: the candidate has no account yet, and the one thing
+ * this asks of them is to take the diagnostic quiz. So the headline names
+ * the quiz, and the button goes to the quiz on the marketing website, not
+ * into the app.
+ *
+ * QUIZ_URL is the live marketing site's quiz page; swap it for the
+ * production domain once the site moves to it.
+ */
+export const CANDIDATE_INVITE_SUBJECT =
+  "You're invited to take the TALENTnext diagnostic quiz";
+
+
+export function CandidateQuizInviteEmail() {
+  return (
+    <DocTemplate
+      recipientEmail={recipientEmail}
+      preheader="A short quiz to uncover your talent profile and what comes next."
+      heading="You’re invited to take the TALENTnext quiz"
+      body={
+        <>
+          <p className="tn-lead" style={paragraph}>
+            You&rsquo;ve been invited to take the TALENTnext diagnostic quiz,
+            a short quiz that helps uncover your talent profile and the
+            strengths you can build on.
+          </p>
+          <p className="tn-lead" style={paragraph}>
+            There are no right or wrong answers. When you finish, you&rsquo;ll
+            see your results and the next steps available to you.
+          </p>
+        </>
+      }
+      cta={{ label: "Take the Quiz", href: QUIZ_URL }}
+      footnote={
+        <>
+          If you weren&rsquo;t expecting this invitation, you can safely
+          ignore this email.
+        </>
+      }
     />
   );
 }
