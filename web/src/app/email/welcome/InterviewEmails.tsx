@@ -16,10 +16,19 @@ const reportUrl = `${APP}/interviews/INTERVIEW_ID/report`;
 
 /* ------------------------------------------------------------------ B1 */
 
-/** B1 — Interview Slot Booked: a candidate booked and paid. */
+/** B1 — Interview Slot Booked: a candidate booked and paid. Sent in two
+ *  versions: the candidate sees who their Talent Agent is, and the Talent
+ *  Agent sees who the candidate is. Only candidates can cancel, so the
+ *  agent's copy leaves that line out. */
 export const B1_SUBJECT = "Your TALENTnext interview is booked";
 
-export function InterviewBookedEmail() {
+function BookedEmail({
+  personRow,
+  manageCopy,
+}: {
+  personRow: [string, string];
+  manageCopy: string;
+}) {
   return (
     <DocTemplate
       recipientEmail={recipientEmail}
@@ -34,7 +43,7 @@ export function InterviewBookedEmail() {
       panel={
         <DetailsTable
           rows={[
-            ["Candidate", field("candidate_name")],
+            [personRow[0], field(personRow[1])],
             ["Date", field("interview_date")],
             ["Time", field("interview_time")],
             ["Duration", field("duration")],
@@ -47,17 +56,31 @@ export function InterviewBookedEmail() {
             10 minutes before your interview, we&rsquo;ll send you a reminder
             email with your{" "}
             <strong style={{ fontWeight: 700, color: INK }}>joining link</strong>.
-            You can join directly from that email, even if the Join button on
-            your dashboard isn&rsquo;t active yet.
           </p>
-          <p style={paragraph}>
-            You can review your booking and manage the interview from your
-            TALENTnext dashboard. If you need to cancel, open Interviews and
-            provide a cancellation reason as early as possible.
-          </p>
+          <p style={paragraph}>{manageCopy}</p>
         </>
       }
       cta={{ label: "View Interview", href: interviewUrl }}
+    />
+  );
+}
+
+/** B1, candidate version: shows the Talent Agent's name. */
+export function InterviewBookedCandidateEmail() {
+  return (
+    <BookedEmail
+      personRow={["Talent Agent", "agent_name"]}
+      manageCopy="You can review your booking and manage the interview from your TALENTnext dashboard. If you need to cancel, open Interviews and provide a cancellation reason as early as possible."
+    />
+  );
+}
+
+/** B1, Talent Agent version: shows the candidate's name, no cancel line. */
+export function InterviewBookedAgentEmail() {
+  return (
+    <BookedEmail
+      personRow={["Candidate", "candidate_name"]}
+      manageCopy="You can review your booking and manage the interview from your TALENTnext dashboard."
     />
   );
 }

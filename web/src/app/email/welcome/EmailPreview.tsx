@@ -19,7 +19,8 @@ import {
   ResetPasswordCodeEmail,
 } from "./AccountEmails";
 import {
-  InterviewBookedEmail,
+  InterviewBookedAgentEmail,
+  InterviewBookedCandidateEmail,
   InterviewReminder10mEmail,
   LevelApprovedEmail,
   ListingPausedEmail,
@@ -86,7 +87,8 @@ const TAB_GROUPS = [
   {
     label: "Interviews",
     tabs: [
-      { id: "b1", label: "B1 Booked", render: () => <InterviewBookedEmail /> },
+      { id: "b1", label: "B1 Booked · Candidate", render: () => <InterviewBookedCandidateEmail /> },
+      { id: "b1-agent", label: "B1 Booked · Talent Agent", render: () => <InterviewBookedAgentEmail /> },
       { id: "resched", label: "Rescheduled", render: () => <InterviewRescheduledEmail /> },
       { id: "reminder", label: "Reminder 10 min", render: () => <InterviewReminder10mEmail /> },
       { id: "b4", label: "B4 Report due", render: () => <ReportDueEmail /> },
